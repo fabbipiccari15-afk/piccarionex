@@ -234,6 +234,25 @@
       .services-grid{grid-template-columns:1fr}
       .cta-box{padding:48px 24px}
     }
+    /* BURBUJA DE AYUDA (sin IA, no gasta creditos) */
+    .bub{position:fixed;right:20px;bottom:20px;z-index:95;font-family:inherit}
+    .bub-btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:.95rem;color:#1B0730;padding:14px 22px;border-radius:50px;background:linear-gradient(135deg,var(--violet-glow),var(--accent));box-shadow:0 0 0 1px rgba(255,255,255,0.25),0 0 26px rgba(224,64,251,0.6);transition:transform .2s;animation:bub-glow 3s ease-in-out infinite}
+    .bub-btn:hover{transform:translateY(-2px)}
+    @keyframes bub-glow{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,0.25),0 0 18px rgba(224,64,251,0.45)}50%{box-shadow:0 0 0 1px rgba(255,255,255,0.25),0 0 34px rgba(224,64,251,0.8)}}
+    @media(prefers-reduced-motion:reduce){.bub-btn{animation:none}}
+    /* En el movil la web se salia por la derecha */
+    html,body{overflow-x:hidden}
+    .bub-btn:focus-visible,.bub a:focus-visible,.bub-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    .bub-box{position:absolute;right:0;bottom:calc(100% + 14px);width:min(350px,calc(100vw - 32px));max-height:calc(100vh - var(--bub-b,20px) - 170px);overflow-y:auto;background:#12101f;border:1px solid rgba(192,132,252,0.35);border-radius:20px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,0.6);text-align:left}
+    .bub-box[hidden]{display:none}
+    .bub-x{position:absolute;top:8px;right:8px;width:40px;height:40px;background:none;border:none;color:var(--gray-light);font-size:1.5rem;line-height:1;cursor:pointer}
+    .bub-t{font-weight:700;color:#fff;line-height:1.4;margin:0 32px 14px 0}
+    .bub-l{display:flex;gap:10px;font-size:.92rem;line-height:1.5;color:var(--gray-light);margin:0 0 10px}
+    .bub-l strong{color:#fff}
+    .bub-box .btn-primary{display:block;text-align:center;padding:13px 18px;font-size:.95rem;margin-top:16px}
+    .bub-mail{display:block;text-align:center;margin-top:10px;padding:11px 12px;border:1.5px solid rgba(192,132,252,0.4);border-radius:50px;color:var(--violet-glow);text-decoration:none;font-size:.88rem;font-weight:600}
+    .bub-pa{font-size:.82rem;color:var(--gray-light);text-align:center;margin:14px 0 0;line-height:1.5}
+    .bub-pa a{color:var(--violet-glow)}
   </style>
   <!-- Vercel Analytics (first-party, no consent needed) -->
   <script>window.va = window.va || function(){(window.vaq = window.vaq || []).push(arguments);};</script>
@@ -654,6 +673,13 @@
   // ── TRANSLATIONS ──────────────────────────────────────────────────────────
   var LANG = {
     it: {
+      bub_open: "Come posso aiutarti?",
+      bub_title: "Ciao! 👋 Ecco cosa posso fare per te:",
+      bub_1: "<strong>Analizzo</strong> il tuo sito e ti dico cosa manca",
+      bub_2: "<strong>Sistemo</strong> quello che ti fa perdere contatti",
+      bub_3: "<strong>Automatizzo</strong> risposte e appuntamenti, 24 ore su 24",
+      bub_demo: "Prenota la tua demo gratuita",
+      bub_pa: "Ente pubblico? Siamo anche nel <a href='#mepa' onclick='toggleBub(false)'>catalogo MEPA</a>.",
       page_title: "Piccarionex · Automazione AI per il tuo Business",
       nav_servizi: "Servizi",
       nav_come_funziona: "Come Funziona",
@@ -787,6 +813,13 @@
       cookie_prefs: "Preferenze cookie"
     },
     en: {
+      bub_open: "How can I help you?",
+      bub_title: "Hi! 👋 Here's what I can do for you:",
+      bub_1: "<strong>I analyze</strong> your website and tell you what's missing",
+      bub_2: "<strong>I fix</strong> what makes you lose contacts",
+      bub_3: "<strong>I automate</strong> replies and appointments, 24/7",
+      bub_demo: "Book your free demo",
+      bub_pa: "Public body? We are also in the <a href='#mepa' onclick='toggleBub(false)'>MEPA catalog</a>.",
       page_title: "Piccarionex · AI Automation for your Business",
       nav_servizi: "Services",
       nav_come_funziona: "How It Works",
@@ -920,6 +953,13 @@
       cookie_prefs: "Cookie preferences"
     },
     es: {
+      bub_open: "¿Cómo puedo ayudarte?",
+      bub_title: "¡Hola! 👋 Esto es lo que puedo hacer por ti:",
+      bub_1: "<strong>Analizo</strong> tu web y te digo qué falta",
+      bub_2: "<strong>Arreglo</strong> lo que te hace perder contactos",
+      bub_3: "<strong>Automatizo</strong> respuestas y citas, las 24 horas",
+      bub_demo: "Reserva tu demo gratis",
+      bub_pa: "¿Entidad pública? También estamos en el <a href='#mepa' onclick='toggleBub(false)'>catálogo MEPA</a>.",
       page_title: "Piccarionex · Automatización IA para tu Negocio",
       nav_servizi: "Servicios",
       nav_come_funziona: "Cómo Funciona",
@@ -1143,6 +1183,36 @@
     document.getElementById('cookie-banner').style.display = 'flex';
   }
   window.addEventListener('load', showCookieBanner);
+</script>
+<!-- BURBUJA DE AYUDA -->
+<div class="bub" id="bub">
+  <div class="bub-box" id="bub-box" role="dialog" aria-labelledby="bub-t" hidden>
+    <button class="bub-x" type="button" onclick="toggleBub(false)" aria-label="Chiudi">×</button>
+    <p class="bub-t" id="bub-t" data-i18n="bub_title">Ciao! 👋 Ecco cosa posso fare per te:</p>
+    <p class="bub-l"><span>🔍</span><span data-i18n-html="bub_1"><strong>Analizzo</strong> il tuo sito e ti dico cosa manca</span></p>
+    <p class="bub-l"><span>🔧</span><span data-i18n-html="bub_2"><strong>Sistemo</strong> quello che ti fa perdere contatti</span></p>
+    <p class="bub-l"><span>🤖</span><span data-i18n-html="bub_3"><strong>Automatizzo</strong> risposte e appuntamenti, 24 ore su 24</span></p>
+    <a href="https://calendly.com/piccarionex/30min" target="_blank" class="btn-primary" data-i18n="bub_demo">Prenota la tua demo gratuita</a>
+    <a href="mailto:fabbiola@piccarionex.online" class="bub-mail">✉️ fabbiola@piccarionex.online</a>
+    <p class="bub-pa" data-i18n-html="bub_pa">Ente pubblico? Siamo anche nel <a href='#mepa' onclick='toggleBub(false)'>catalogo MEPA</a>.</p>
+  </div>
+  <button class="bub-btn" id="bub-btn" type="button" onclick="toggleBub()" aria-expanded="false" aria-controls="bub-box"><span aria-hidden="true">💬</span><span data-i18n="bub_open">Come posso aiutarti?</span></button>
+</div>
+<script>
+  function toggleBub(o) {
+    var b = document.getElementById('bub-box'), k = document.getElementById('bub-btn');
+    if (o === undefined) o = b.hidden;
+    b.hidden = !o; k.setAttribute('aria-expanded', o);
+    if (!o) k.focus();
+  }
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && !document.getElementById('bub-box').hidden) toggleBub(false); });
+  // Sube la burbuja mientras se ve el aviso de cookies
+  (function() {
+    var c = document.getElementById('cookie-banner'), w = document.getElementById('bub');
+    function pos() { var h = c.offsetHeight; var v = (h ? h + 16 : 20) + 'px'; w.style.bottom = v; w.style.display = (h && window.innerWidth <= 600) ? 'none' : ''; w.style.setProperty('--bub-b', v); }
+    if (window.ResizeObserver) new ResizeObserver(pos).observe(c);
+    window.addEventListener('load', pos); pos();
+  })();
 </script>
 </body>
 </html>
