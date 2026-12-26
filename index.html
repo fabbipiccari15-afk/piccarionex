@@ -235,34 +235,82 @@
       .cta-box{padding:48px 24px}
     }
   </style>
-  <!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '2084038398980199');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=2084038398980199&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel Code -->
-
+  <!-- Vercel Analytics (first-party, no consent needed) -->
   <script>window.va = window.va || function(){(window.vaq = window.vaq || []).push(arguments);};</script>
   <script defer src="https://va.vercel-scripts.com/v1/script.js"></script>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4YHE0J70NK"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-4YHE0J70NK');</script>
+
+  <!-- Meta Pixel + GA4: loaded ONLY after cookie consent -->
+  <script>
+  var trackingLoaded = false;
+  function loadTrackingScripts() {
+    if (trackingLoaded) return;
+    trackingLoaded = true;
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '2084038398980199');
+    fbq('track', 'PageView');
+    var gs = document.createElement('script');
+    gs.async = true;
+    gs.src = 'https://www.googletagmanager.com/gtag/js?id=G-4YHE0J70NK';
+    document.head.appendChild(gs);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function(){dataLayer.push(arguments);};
+    window.gtag('js', new Date());
+    window.gtag('config', 'G-4YHE0J70NK');
+  }
+  try { if (localStorage.getItem('cookie_consent') === 'accepted') loadTrackingScripts(); } catch(e) {}
+  </script>
+
+  <!-- CTA tracking + Calendly lazy-load + WhatsApp events -->
   <script>
   document.addEventListener('DOMContentLoaded',function(){
+    var calendlyLoading = false;
     document.querySelectorAll('a[href*="calendly.com/piccarionex"]').forEach(function(btn){
-      btn.addEventListener('click',function(){
-        gtag('event','click_reservar_demo',{event_category:'cta',event_label:btn.textContent.trim()});
+      btn.addEventListener('click',function(e){
+        if (typeof window.gtag === 'function') window.gtag('event','click_reservar_demo',{event_category:'cta',event_label:btn.textContent.trim()});
+        if (typeof fbq === 'function') fbq('trackCustom','ClickPrenotaDemo');
+        if (typeof Calendly !== 'undefined' && Calendly.initPopupWidget) {
+          e.preventDefault();
+          Calendly.initPopupWidget({url:'https://calendly.com/piccarionex/30min'});
+          return;
+        }
+        if (!calendlyLoading) {
+          e.preventDefault();
+          calendlyLoading = true;
+          var css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = 'https://assets.calendly.com/assets/external/widget.css';
+          document.head.appendChild(css);
+          var js = document.createElement('script');
+          js.src = 'https://assets.calendly.com/assets/external/widget.js';
+          js.onload = function(){ Calendly.initPopupWidget({url:'https://calendly.com/piccarionex/30min'}); };
+          js.onerror = function(){ calendlyLoading = false; window.open('https://calendly.com/piccarionex/30min','_blank'); };
+          document.head.appendChild(js);
+        }
       });
+    });
+    document.querySelectorAll('a[href*="wa.me/"]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if (typeof fbq === 'function') fbq('track','Contact');
+        if (typeof window.gtag === 'function') window.gtag('event','click_whatsapp',{event_category:'cta',event_label:'WhatsApp'});
+      });
+    });
+    var demoTracked = false;
+    window.addEventListener('message',function(ev){
+      if (ev.origin !== 'https://calendly.com') return;
+      var d = ev.data;
+      if (typeof d === 'string') { try { d = JSON.parse(d); } catch(x) { return; } }
+      if (d && d.event === 'calendly.event_scheduled' && !demoTracked) {
+        demoTracked = true;
+        if (typeof fbq === 'function') fbq('track','Schedule');
+        if (typeof window.gtag === 'function') window.gtag('event','demo_agendada',{event_category:'conversion',event_label:'Calendly'});
+      }
     });
   });
   </script>
@@ -590,12 +638,12 @@ src="https://www.facebook.com/tr?id=2084038398980199&ev=PageView&noscript=1"
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.83v1.54h.05c.53-1.01 1.84-2.08 3.79-2.08 4.05 0 4.8 2.67 4.8 6.13V21h-4v-4.96c0-1.18-.02-2.7-1.65-2.7-1.65 0-1.9 1.29-1.9 2.62V21h-4z"/></svg>
       </a>
     </span>
-    <a href="privacy.html" style="color:#9B59D0;text-decoration:none;">Privacy</a> <span style="color:#666;">·</span> <a href="cookie.html" style="color:#9B59D0;text-decoration:none;">Cookie</a> <span style="color:#666;">·</span> <a href="termini.html" style="color:#9B59D0;text-decoration:none;">Termini</a>
+    <a href="privacy.html" style="color:#9B59D0;text-decoration:none;">Privacy</a> <span style="color:#666;">·</span> <a href="cookie.html" style="color:#9B59D0;text-decoration:none;">Cookie</a> <span style="color:#666;">·</span> <a href="termini.html" style="color:#9B59D0;text-decoration:none;">Termini</a> <span style="color:#666;">·</span> <a href="javascript:void(0)" onclick="resetCookieConsent()" style="color:#9B59D0;text-decoration:none;cursor:pointer;" data-i18n="cookie_prefs">Preferenze cookie</a>
   </div>
 </footer>
 
 <div id="cookie-banner">
-  <p class="cookie-text" data-i18n-html="cookie_text">🍪 Utilizziamo cookie tecnici e di profilazione per migliorare la tua esperienza e analizzare il traffico. Leggi la nostra <a href="privacy.html">Politica sui Cookie</a>.</p>
+  <p class="cookie-text" data-i18n-html="cookie_text">🍪 Utilizziamo cookie tecnici e di profilazione per migliorare la tua esperienza e analizzare il traffico. Leggi la nostra <a href="cookie.html">Politica sui Cookie</a>.</p>
   <div class="cookie-buttons">
     <button class="cookie-btn-reject" onclick="rejectCookies()" data-i18n="cookie_reject">Solo necessari</button>
     <button class="cookie-btn-accept" onclick="acceptCookies()" data-i18n="cookie_accept">Accetta tutti</button>
@@ -733,9 +781,10 @@ src="https://www.facebook.com/tr?id=2084038398980199&ev=PageView&noscript=1"
       cta_title: "Pronto a far lavorare un<br><span class=\"gradient-text\">sistema 24 ore su 24</span> per il tuo business?",
       cta_desc: "Demo gratuita di 30 minuti. Ti mostro come il sistema funzionerà per il tuo settore.",
       cta_btn: "Prenota Demo →",
-      cookie_text: "🍪 Utilizziamo cookie tecnici e di profilazione per migliorare la tua esperienza e analizzare il traffico. Leggi la nostra <a href=\"privacy.html\">Politica sui Cookie</a>.",
+      cookie_text: "🍪 Utilizziamo cookie tecnici e di profilazione per migliorare la tua esperienza e analizzare il traffico. Leggi la nostra <a href=\"cookie.html\">Politica sui Cookie</a>.",
       cookie_reject: "Solo necessari",
-      cookie_accept: "Accetta tutti"
+      cookie_accept: "Accetta tutti",
+      cookie_prefs: "Preferenze cookie"
     },
     en: {
       page_title: "Piccarionex · AI Automation for your Business",
@@ -865,9 +914,10 @@ src="https://www.facebook.com/tr?id=2084038398980199&ev=PageView&noscript=1"
       cta_title: "Ready to put a<br><span class=\"gradient-text\">24/7 system</span> to work for your business?",
       cta_desc: "Free 30-minute demo. I will show you how the system will work for your sector.",
       cta_btn: "Book Demo →",
-      cookie_text: "🍪 We use technical and profiling cookies to improve your experience and analyze traffic. Read our <a href=\"privacy.html\">Cookie Policy</a>.",
+      cookie_text: "🍪 We use technical and profiling cookies to improve your experience and analyze traffic. Read our <a href=\"cookie.html\">Cookie Policy</a>.",
       cookie_reject: "Only necessary",
-      cookie_accept: "Accept all"
+      cookie_accept: "Accept all",
+      cookie_prefs: "Cookie preferences"
     },
     es: {
       page_title: "Piccarionex · Automatización IA para tu Negocio",
@@ -997,9 +1047,10 @@ src="https://www.facebook.com/tr?id=2084038398980199&ev=PageView&noscript=1"
       cta_title: "¿Listo para hacer trabajar un<br><span class=\"gradient-text\">sistema 24/7</span> para tu negocio?",
       cta_desc: "Demo gratuita de 30 minutos. Te muestro cómo funcionará el sistema para tu sector.",
       cta_btn: "Reserva Demo →",
-      cookie_text: "🍪 Usamos cookies técnicas y de perfilado para mejorar tu experiencia y analizar el tráfico. Lee nuestra <a href=\"privacy.html\">Política de Cookies</a>.",
+      cookie_text: "🍪 Usamos cookies técnicas y de perfilado para mejorar tu experiencia y analizar el tráfico. Lee nuestra <a href=\"cookie.html\">Política de Cookies</a>.",
       cookie_reject: "Solo necesarias",
-      cookie_accept: "Aceptar todo"
+      cookie_accept: "Aceptar todo",
+      cookie_prefs: "Preferencias de cookies"
     }
   };
 
@@ -1063,8 +1114,34 @@ src="https://www.facebook.com/tr?id=2084038398980199&ev=PageView&noscript=1"
     try { if (!localStorage.getItem('cookie_consent')) document.getElementById('cookie-banner').style.display = 'flex'; }
     catch(e) { document.getElementById('cookie-banner').style.display = 'flex'; }
   }
-  function acceptCookies() { try { localStorage.setItem('cookie_consent', 'accepted'); } catch(e){} document.getElementById('cookie-banner').style.display = 'none'; }
-  function rejectCookies() { try { localStorage.setItem('cookie_consent', 'rejected'); } catch(e){} document.getElementById('cookie-banner').style.display = 'none'; }
+  function acceptCookies() {
+    try { localStorage.setItem('cookie_consent', 'accepted'); } catch(e){}
+    document.getElementById('cookie-banner').style.display = 'none';
+    loadTrackingScripts();
+  }
+  function rejectCookies() {
+    try { localStorage.setItem('cookie_consent', 'rejected'); } catch(e){}
+    document.getElementById('cookie-banner').style.display = 'none';
+    if (trackingLoaded) {
+      var host = location.hostname;
+      var base = host.replace(/^www\./, '');
+      var domains = [host, '.' + host, base, '.' + base];
+      document.cookie.split(';').forEach(function(c) {
+        var name = c.split('=')[0].trim();
+        if (name === '_fbp' || name === '_fbc' || name.indexOf('_ga') === 0) {
+          domains.forEach(function(dom) {
+            document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=' + dom;
+          });
+          document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
+        }
+      });
+      location.reload();
+    }
+  }
+  function resetCookieConsent() {
+    try { localStorage.removeItem('cookie_consent'); } catch(e){}
+    document.getElementById('cookie-banner').style.display = 'flex';
+  }
   window.addEventListener('load', showCookieBanner);
 </script>
 </body>
